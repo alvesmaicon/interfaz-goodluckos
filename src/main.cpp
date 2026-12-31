@@ -145,7 +145,7 @@ static void dibujar(App& a) {
     SDL_RenderClear(graf::R);
     if (a.capa != CAPA_AJUSTES && a.capa != CAPA_SELECTOR && a.capa != CAPA_CONTROLES && a.capa != CAPA_BUSCAR) {
         kTemas[a.tema].dibujar(a, false);
-    }
+    } else { video::parar(); a.videoClave.clear(); }
     capaDibujar(a);
     if (estado::aj.verFps) {      // medidor: cuadros en el ultimo segundo con movimiento y ordenes de dibujo del cuadro anterior
         std::string t = std::to_string(a.fps) + " fps  " + std::to_string(a.llamadasCuadro) + " dib";
@@ -477,6 +477,7 @@ int main(int argc, char** argv) {
         vigia::en("imagenes a la GPU");
         if (graf::bombearArte()) { a.sucio = true; a.vistaSucia = true; }
         if (cat::recogerIconos()) { a.sucio = true; a.vistaSucia = true; }
+        if (video::bombear()) a.sucio = true;
         vigia::en("bateria y hora");
         if (real - ultimoEstado > 1000 || ultimoEstado == 0) {
             ultimoEstado = real;
@@ -518,7 +519,7 @@ int main(int argc, char** argv) {
             ultimoCuadro = 0;
             // En reposo no se redibuja nada: solo se mira la entrada, cada vez mas espaciado.
             vigia::en("reposo");
-            SDL_Delay(graf::artePendiente() > 0 ? 4 : real - ultimaEntrada > 5000 ? 25 : 10);
+            SDL_Delay(graf::artePendiente() > 0 || video::abierto() ? 4 : real - ultimaEntrada > 5000 ? 25 : 10);
             continue;
         }
         if (esperaArte) SDL_Delay(5);
@@ -574,6 +575,7 @@ int main(int argc, char** argv) {
     }
 
     vigia::terminar();
+    video::parar();
     bool acabado = fondo::terminar(5000);      // lo ultimo elegido llega a la tarjeta antes de salir
     if (!acabado) { fflush(nullptr); _exit(a.codigoSalida); }
     sonido::terminar();

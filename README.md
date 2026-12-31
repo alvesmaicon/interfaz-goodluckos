@@ -72,6 +72,8 @@ podman run --rm -v "$PWD":/w -w /w interfaz-build make
 
 It is C++17 with SDL2, SDL2_image and SDL2_ttf, and uses the libraries and fonts that goodluckOS already ships.
 
+The Xbox Series-like style plays the selected game's video in the background, once and without sound, when there is one in `roms/<system>/media/videos/<ROM name>.mp4` (where goodluckOS's Scraper app saves them) or `roms/<system>/videos/<ROM name>.mp4`. It needs an `ffmpeg` next to the program, or in the system; without it the picture stays. `./ffmpeg.sh`, run in the same container before `empaqueta.sh`, builds a small one. Settings > Animated background turns the videos off.
+
 ## License
 
 MIT, see [LICENSE](LICENSE).

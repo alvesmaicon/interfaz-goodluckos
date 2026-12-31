@@ -47,16 +47,21 @@ void seriesDibujar(App& a, bool vp) {
         a.animando |= acercar(a.an[3], primero, a.dt, 15);
         a.animando |= acercar(a.psLista, 1, a.dt, 9);
         fondoSeguir(a);
+        videoSeguir(a);
     }
     float ps = vp ? (float)c.sel : a.an[1], des = vp ? primero : a.an[3], dt = vp ? tarjeta : a.an[0], la = vp ? 1.f : a.psLista;
     Entrada* e = a.actual();
 
-    // Fondo: la imagen del juego, oscurecida arriba y abajo para que se lea todo.
+    // Fondo: la imagen del juego o su video, oscurecida arriba y abajo para que se lea todo.
     seriesFondo(a);
     const Arte* f = arte(vp ? fondoDe(e) : a.fondoRuta);
     float fa = f && !f->logo() ? (vp ? 1.f : a.fondoAlfa) : 0.f;      // un logotipo no llena la pantalla
     float m = f && f->alfa ? 90 : 0;                                   // los margenes transparentes, fuera de la pantalla
-    dibArte(f, -m, -m * .75f, ANCHO + 2 * m, ALTO + 1.5f * m, true, .72f * fa);
+    const Arte* v = vp ? nullptr : video::cuadro();
+    float va = v ? a.videoAlfa : 0.f;
+    dibArte(f, -m, -m * .75f, ANCHO + 2 * m, ALTO + 1.5f * m, true, .72f * fa * (1 - va));
+    dibArte(v, 0, 0, ANCHO, ALTO, true, .72f * va);
+    fa = std::max(fa, va);
     degradadoV(0, 0, ANCHO, 110, rgb(0x000000, .20f + .52f * fa), rgb(0x000000, 0));
     degradadoV(0, 130, ANCHO, ALTO - 130, rgb(0x000000, 0), rgb(0x000000, .35f + .55f * fa));
 

@@ -87,7 +87,9 @@ Estilo Xbox clasica: izquierda y derecha cambian de seccion; arriba y abajo
 recorren la lista. L1 / R1 saltan 10 juegos.
 Estilo Xbox Series: izquierda y derecha recorren los juegos. Abajo lleva a las
 categorias y arriba, a los accesos rapidos (Biblioteca, Recientes, Favoritos,
-Ajustes y Energia). L1 / R1 cambian de categoria.
+Ajustes y Energia). L1 / R1 cambian de categoria. Si el juego tiene un video en
+roms/<consola>/media/videos/<nombre de la ROM>.mp4 (ahi los guarda el Scraper),
+se ve de fondo, una vez y sin sonido. Ajustes > Fondo animado los quita.
 Estilo Nintendo DS y Estilo Wii: la cruceta se mueve por la rejilla, que pasa
 de pagina sola. L1 / R1 cambian de categoria.
 Estilo Steam: arriba y abajo cambian de categoria en el menu lateral;

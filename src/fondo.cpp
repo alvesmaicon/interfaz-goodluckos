@@ -1,9 +1,10 @@
 // Trabajo en segundo plano. El hilo que dibuja no toca nunca la tarjeta ni espera a otro programa: una SD
 // lenta tarda decimas de segundo en un fsync o en listar una carpeta grande, y el menu pareceria colgado.
-// Hay tres carriles, cada uno con su hilo, y dentro de un carril las tareas van en orden:
+// Hay cuatro carriles, cada uno con su hilo, y dentro de un carril las tareas van en orden:
 //   TARJETA     guardar ajustes, favoritos, recientes y registros
 //   BIBLIOTECA  leer el catalogo y las carpetas de portadas
 //   SISTEMA     volumen, bateria, abrir un juego, apagar
+//   VIDEO       buscar, abrir y cerrar el video del juego elegido
 #include "base.h"
 #include <condition_variable>
 #include <deque>

@@ -113,6 +113,24 @@ void fondoSeguir(App& a) {
     }
 }
 
+// Con el cursor quieto un momento, el video del juego (una vez) sustituye a la imagen de fondo.
+void videoSeguir(App& a) {
+    using namespace graf;
+    Entrada* e = a.actual();
+    std::string quiere = e && estado::aj.animado && a.capa == CAPA_NO && a.abriendo.empty() ? e->clave() : std::string();
+    if (quiere != a.videoClave) { video::parar(); a.videoClave = quiere; a.videoAlfa = 0; a.videoDesde = quiere.empty() ? 0 : ahora | 1; }
+    if (a.videoDesde) {
+        a.animando = true;
+        if (ahora - a.videoDesde > 900) {
+            a.videoDesde = 0;
+            video::abrir(cat::videosDe(*e));
+        }
+    }
+    if (!video::abierto()) return;
+    if (video::terminado()) { if (acercar(a.videoAlfa, 0, a.dt, 5)) a.animando = true; else video::parar(); }
+    else if (video::cuadro()) a.animando |= acercar(a.videoAlfa, 1, a.dt, 5);
+}
+
 const char* vacioMsg(const App& a) {
     return a.cat == cat::RECIENTES ? TR("Aquí saldrán tus últimos ports y apps")
          : a.cat == cat::FAVORITOS ? TR("Marca juegos con X para tenerlos aquí") : TR("No hay nada en esta categoría");

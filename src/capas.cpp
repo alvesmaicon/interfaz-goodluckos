@@ -18,8 +18,8 @@ static std::vector<Fila> filas(const App& a) {
                  TR("A abre el selector, con Puppy incluido. También: mantén SELECT y pulsa X")});
     f.push_back({F_IDIOMA, I_INFO, estado::aj.idioma == 1 ? "Language" : std::string(TR("Idioma")) + " / Language", kIdiomas[std::max(0, estado::aj.idioma)].nombre, -1, true, ""});
     if (a.tema == T_SW) f.push_back({F_TEMA, I_SOL, TR("Tema"), estado::aj.swOscuro ? TR("Oscuro") : TR("Claro"), -1, true, ""});
-    else if (a.tema == T_PS) {
-        f.push_back({F_COLOR, I_SOL, TR("Color"), TR(psNombreColor(estado::aj.psColor)), -1, true, ""});
+    else if (a.tema == T_PS || a.tema == T_SERIES) {
+        if (a.tema == T_PS) f.push_back({F_COLOR, I_SOL, TR("Color"), TR(psNombreColor(estado::aj.psColor)), -1, true, ""});
         f.push_back({F_ANIMADO, I_RAYO, TR("Fondo animado"), estado::aj.animado ? TR("Sí") : TR("No"), -1, true, ""});
     }
     f.push_back({F_INICIO, I_RELOJ, TR("Al encender, abrir"), estado::aj.inicioRecientes ? TR("Recientes") : TR("Biblioteca"), -1, true,

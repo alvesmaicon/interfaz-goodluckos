@@ -1,4 +1,4 @@
 # Cross-compiler for the console (armhf).
 FROM docker.io/library/debian:trixie-slim
 RUN dpkg --add-architecture armhf && apt-get update && apt-get install -y --no-install-recommends \
-    make g++-arm-linux-gnueabihf libsdl2-dev:armhf libsdl2-image-dev:armhf libsdl2-ttf-dev:armhf && rm -rf /var/lib/apt/lists/*
+    make curl ca-certificates xz-utils g++-arm-linux-gnueabihf libsdl2-dev:armhf libsdl2-image-dev:armhf libsdl2-ttf-dev:armhf && rm -rf /var/lib/apt/lists/*

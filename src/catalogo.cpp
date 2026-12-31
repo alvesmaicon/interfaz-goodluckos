@@ -844,6 +844,14 @@ std::string arteDe(const Entrada& e, float w, float h) {
 }
 std::string arteBanner(const Entrada& e) { return e.arte.empty() ? "" : e.arte + "/banner.jpg"; }
 
+// Donde los deja el Scraper de goodluckOS (media/videos, junto a las ROMs), o en una carpeta videos.
+std::vector<std::string> videosDe(const Entrada& e) {
+    size_t p = e.ruta.rfind('/');
+    if (p == std::string::npos) return {};
+    std::string roms = sis::raiz(e.ruta.substr(0, p));
+    return {roms + "/media/videos/" + e.nombre + ".mp4", roms + "/videos/" + e.nombre + ".mp4"};
+}
+
 // Orden que se pasa a appctl, armada igual que en Puppy.
 std::string ordenDe(const Entrada& e) {
     if (e.archivo < 0) return e.cmd;

@@ -92,12 +92,22 @@ void dibArte(const Arte* a, float x, float y, float w, float h, bool cubrir, flo
 // ------------------------------------------------------- segundo plano ---
 // Todo lo que toca la tarjeta o espera a otro programa va aqui; el hilo que dibuja solo recoge resultados.
 namespace fondo {
-enum Carril { TARJETA, BIBLIOTECA, SISTEMA, N_CARRILES };
+enum Carril { TARJETA, BIBLIOTECA, SISTEMA, VIDEO, N_CARRILES };
 void pedir(Carril c, const char* que, std::function<void()> f);
 bool esperar(Carril c, int ms);              // a que el carril quede libre; nunca desde el hilo que dibuja
 void esperarTodo();                          // solo en las pruebas, para que cada paso acabe antes del siguiente
 const char* atascada(int seg);               // tarea que lleva mas de ese tiempo, o nullptr
 bool terminar(int ms);                       // acaba lo pendiente al salir; false si algo quedo atascado
+}
+
+// --------------------------------------------------------------- video ---
+namespace video {
+void abrir(std::vector<std::string> rutas);  // el primero que exista; se busca y se abre en segundo plano
+void parar();                                // no espera: el ffmpeg se cierra en segundo plano
+bool abierto();
+bool terminado();                            // no quedan cuadros: se acabo, no hay video o no se pudo leer
+bool bombear();                              // sube a la GPU el ultimo cuadro; true si hay que redibujar
+const Arte* cuadro();                        // el que esta en la GPU, o nullptr
 }
 
 // ------------------------------------------------------------ catalogo ---
@@ -161,6 +171,7 @@ bool iconoPendiente(const Entrada& e);       // se esta listando la carpeta de s
 bool iconoBarato(const Entrada& e);          // saber su icono no obliga ahora a listar una carpeta
 std::string arteDe(const Entrada& e, float w, float h);   // imagen propia mas parecida a ese hueco, o ""
 std::string arteBanner(const Entrada& e);
+std::vector<std::string> videosDe(const Entrada& e);      // donde puede estar su video, sin mirar la tarjeta
 std::string ordenDe(const Entrada& e);
 int buscar(const std::string& clave);
 int buscarCategoria(const std::string& id);
@@ -267,6 +278,7 @@ struct App {
     // Estilo PlayStation
     float psCat = 0, psSel = 0, psLista = 1;
     std::string fondoRuta, fondoQuiere; float fondoAlfa = 0; Uint32 fondoDesde = 0;
+    std::string videoClave; float videoAlfa = 0; Uint32 videoDesde = 0;      // videoDesde: 0 si ya se abrio
 
     // Estilo Switch
     int swFoco = 0, swBoton = 0, swFila = 0;
@@ -396,6 +408,7 @@ float pistasComunes(App& a, float xDer, float cy, Color c, Color fondo, float xI
 const char* vacioMsg(const App& a);
 std::string fondoDe(Entrada* e);                      // imagen de un juego para llenar la pantalla
 void fondoSeguir(App& a);                             // lleva a.fondoRuta y a.fondoAlfa hacia la del elegido
+void videoSeguir(App& a);                             // abre y cierra el video del elegido, y lleva a.videoAlfa
 Color psTinte(int i);
 const char* psNombreColor(int i);
 constexpr int PS_COLORES = 8;
