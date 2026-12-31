@@ -88,8 +88,9 @@ recorren la lista. L1 / R1 saltan 10 juegos.
 Estilo Xbox Series: izquierda y derecha recorren los juegos. Abajo lleva a las
 categorias y arriba, a los accesos rapidos (Biblioteca, Recientes, Favoritos,
 Ajustes y Energia). L1 / R1 cambian de categoria. Si el juego tiene un video en
-roms/<consola>/media/videos/<nombre de la ROM>.mp4 (ahi los guarda el Scraper),
-se ve de fondo, una vez y sin sonido. Ajustes > Fondo animado los quita.
+roms/<consola>/media/videos/<nombre de la ROM>.mp4 (ahi los guarda el Scraper;
+los de los ports, en ports/media/videos), se ve de fondo, una vez y sin sonido.
+Ajustes > Fondo animado los quita.
 Estilo Nintendo DS y Estilo Wii: la cruceta se mueve por la rejilla, que pasa
 de pagina sola. L1 / R1 cambian de categoria.
 Estilo Steam: arriba y abajo cambian de categoria en el menu lateral;
@@ -186,7 +187,8 @@ El registro queda en /dev/shm/application/launcher.log hasta apagar.
 
 NOTAS
 -----
-- Las caratulas salen de roms/<consola>/icons y de los iconos de los ports.
+- Las caratulas salen de roms/<consola>/icons y, las de los ports, de
+  ports/media/images (del Scraper) o de su icono.
   Tambien se mira la carpeta icons de cada carpeta de juegos, este donde este.
   Si un juego no tiene imagen (o esta danada) se dibuja una con su nombre y,
   si es de una consola, con el dibujo de esa consola.

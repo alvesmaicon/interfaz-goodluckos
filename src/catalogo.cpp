@@ -30,6 +30,8 @@ struct Archivo {
     std::unordered_map<std::string, std::string> iconos;   // nombre sin extension -> ruta
 };
 static std::vector<Archivo> archivos;
+// Los juegos nativos no tienen carpeta propia: el Scraper de goodluckOS deja lo suyo aqui, por nombre.
+static const std::string kPorts = "/home/player/ports/media/";
 static std::unordered_map<std::string, int> indice;        // clave de cada entrada -> su posicion
 static std::vector<std::string> fallos;      // se llena durante una lectura; solo la usa el carril BIBLIOTECA
 
@@ -79,6 +81,12 @@ static std::vector<std::string> lista(const std::string& s) {
         ini = fin + 1;
     }
     return out;
+}
+
+// Nombre de un juego como fichero en la FAT de HOME, igual que lo escribe el Scraper.
+static std::string nombreFat(std::string s) {
+    for (char& c : s) if (strchr("\\/:*?\"<>|", c)) c = '_';
+    return s;
 }
 
 static std::string comillas(const std::string& s) {
@@ -426,6 +434,21 @@ static void leer(Lectura& lec, const std::set<std::string>& conIconos) {
         for (auto& r : apps) anadir(regs, r);
     }
 
+    // Imagenes del Scraper para los juegos nativos. Son adorno: si no se pueden leer, no cuenta como fallo.
+    std::unordered_map<std::string, std::string> suImagen;
+    {
+        std::string dir = sis::raiz(kPorts + "images");
+        std::vector<std::string> fs;
+        int err = 0;
+        vigilados.push_back(dir);
+        listarUna(dir, true, fs, err);
+        for (auto& f : fs) {
+            std::string base, ext;
+            partir(f, base, ext);
+            if (ext == "png" || ext == "jpg" || ext == "jpeg") suImagen.emplace(base, dir + "/" + f);
+        }
+    }
+
     std::vector<Categoria> juegos, consolas, otras, apps, sistema;
     Categoria& cJuegos = categoria(juegos, "juegos", TR("Juegos"), TR("Juegos"), I_MANDO, rgb(0x3B6FD9));
     Categoria& cApps = categoria(apps, "apps", TR("Apps"), TR("Apps"), I_REJILLA, rgb(0x3E9A56));
@@ -534,6 +557,8 @@ static void leer(Lectura& lec, const std::set<std::string>& conIconos) {
         e.visible = utf8(e.nombre);
         e.iconoResuelto = true;
         if (!e.icono.empty() && e.icono[0] == '/') e.icono = sis::raiz(e.icono);
+        auto im = suImagen.find(nombreFat(e.nombre));
+        if (im != suImagen.end()) e.icono = im->second;
         e.color = colorHex(r.colorTxt, colorDeNombre(e.nombre));
         e.glifo = I_MANDO;
         const std::string& co = e.catOrig;
@@ -844,8 +869,11 @@ std::string arteDe(const Entrada& e, float w, float h) {
 }
 std::string arteBanner(const Entrada& e) { return e.arte.empty() ? "" : e.arte + "/banner.jpg"; }
 
-// Donde los deja el Scraper de goodluckOS (media/videos, junto a las ROMs), o en una carpeta videos.
+// Donde los deja el Scraper de goodluckOS (media/videos, junto a las ROMs), o en una carpeta videos. Los de
+// los juegos nativos, en ports/media/videos.
 std::vector<std::string> videosDe(const Entrada& e) {
+    if (e.interna != INT_NO) return {};
+    if (e.archivo < 0) return {sis::raiz(kPorts + "videos/" + nombreFat(e.nombre) + ".mp4")};
     size_t p = e.ruta.rfind('/');
     if (p == std::string::npos) return {};
     std::string roms = sis::raiz(e.ruta.substr(0, p));
